@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PennyTrack - Income & Expense Tracker</title>
+
+<style>
+:root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --text: #182230;
+    --muted: #667085;
+    --border: #e4e8ef;
+    --primary: #5b5bd6;
+    --income: #16865b;
+    --expense: #d04444;
+}
+
+body.dark {
+    --bg: #111827;
+    --surface: #1f2937;
+    --text: #f3f4f6;
+    --muted: #aab4c3;
+    --border: #374151;
+    --primary: #9292ff;
+    --income: #57d49a;
+    --expense: #ff8585;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+.container {
+    width: min(1100px, 92%);
+    margin: auto;
+}
+
+header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar {
+    min-height: 75px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-mark {
+    background: var(--primary);
+    color: white;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+h1 {
+    font-size: 22px;
+    margin: 0;
+}
+
+.tagline {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+button {
+    cursor: pointer;
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.primary {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+main {
+    padding: 35px 0;
+}
+
+.intro {
+    margin-bottom: 25px;
+}
+
+.intro h2 {
+    margin-bottom: 5px;
+    font-size: 28px;
+}
+
+.intro p {
+    color: var(--muted);
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.summary-card {
+    background: var(--surface);
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.summary-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.summary-value {
+    font-size: 27px;
+    font-weight: bold;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.income-text {
+    color: var(--income);
+}
+
+.expense-text {
+    color: var(--expense);
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+input:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.form-error {
+    color: var(--expense);
+    font-size: 13px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.transaction-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.transaction-toolbar h3 {
+    margin: 0;
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+}
+
+.filters select {
+    width: auto;
+}
+
+.transaction-list {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0 0;
+}
+
+.transaction-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.transaction-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.transaction-title {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.transaction-meta {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.transaction-right {
+    text-align: right;
+}
+
+.transaction-amount {
+    font-weight: bold;
+}
+
+.income {
+    color: var(--income);
+}
+
+.expense {
+    color: var(--expense);
+}
+
+.item-actions {
+    margin-top: 5px;
+}
+
+.text-button {
+    border: none;
+    background: transparent;
+    padding: 3px;
+    font-size: 12px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--muted);
+}
+
+.category-row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 13px;
+}
+
+.bar-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: var(--primary);
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
+    font-size: 13px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media(max-width: 850px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        padding: 12px 0;
+    }
+
+    .intro h2 {
+        font-size: 23px;
+    }
+
+    .transaction-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .filters {
+        width: 100%;
+    }
+
+    .filters select {
+        flex: 1;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="container topbar">
+        <div class="brand">
+            <div class="brand-mark">₹</div>
+            <div>
+                <h1>PennyTrack</h1>
+                <p class="tagline">A clearer view of your money</p>
+            </div>
+        </div>
+
+        <div>
+            <button id="themeToggle">Dark mode</button>
+            <button id="exportBtn">Export CSV</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <h2>Your finances, at a glance</h2>
+        <p>Track what comes in and what goes out.</p>
+    </section>
+
+    <section class="summary-grid">
+
+        <article class="summary-card">
+            <div class="summary-label">Total Income</div>
+            <div class="summary-value income-text" id="totalIncome">
+                ₹0.00
+            </div>
+        </article>
+
+        <article class="summary-card">
+            <div class="summary-label">Total Expenses</div>
+            <div class="summary-value expense-text" id="totalExpense">
+                ₹0.00
+            </div>
+        </article>
+
+        <article class="summary-card">
+            <div class="summary-label">Available Balance</div>
+            <div class="summary-value" id="balance">
+                ₹0.00
+            </div>
+        </article>
+
+    </section>
+
+    <div class="content-grid">
+
+        <section class="panel">
+            <h3 id="formHeading">Add a transaction</h3>
+
+            <form id="transactionForm" novalidate>
+
+                <div class="field">
+                    <label for="description">Description</label>
+                    <input
+                        type="text"
+                        id="description"
+                        placeholder="e.g. Monthly allowance"
+                        maxlength="70"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="amount">Amount (₹)</label>
+                    <input
+                        type="number"
+                        id="amount"
+                        placeholder="e.g. 500"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="form-row">
+
+                    <div class="field">
+                        <label for="type">Type</label>
+                        <select id="type">
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <select id="category">
+                            <option>Allowance</option>
+                            <option>Salary</option>
+                            <option>Food</option>
+                            <option>Travel</option>
+                            <option>Shopping</option>
+                            <option>Education</option>
+                            <option>Bills</option>
+                            <option>Health</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="field">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <p class="form-error" id="formError" role="alert"></p>
+
+                <div class="form-actions">
+                    <button class="primary" type="submit" id="submitBtn">
+                        + Add transaction
+                    </button>
+
+                    <button type="button" id="cancelEditBtn" hidden>
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+        <div>
+
+            <section class="panel">
+
+                <div class="transaction-toolbar">
+                    <h3>Recent Transactions</h3>
+
+                    <div class="filters">
+                        <select id="typeFilter" aria-label="Filter by type">
+                            <option value="all">All types</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+
+                        <select id="categoryFilter" aria-label="Filter by category">
+                            <option value="all">All categories</option>
+                            <option>Allowance</option>
+                            <option>Salary</option>
+                            <option>Food</option>
+                            <option>Travel</option>
+                            <option>Shopping</option>
+                            <option>Education</option>
+                            <option>Bills</option>
+                            <option>Health</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <ul class="transaction-list" id="transactionList"></ul>
+
+                <div class="empty-state" id="emptyState">
+                    <strong>No transactions yet</strong>
+                    <p>Add your first transaction using the form.</p>
+                </div>
+
+            </section>
+
+            <section class="panel">
+                <h3>Expense Breakdown</h3>
+                <div id="categoryBreakdown">
+                    <p>Your category summary will appear here.</p>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+</main>
+
+<footer>
+    PennyTrack · Keep track, stay in control.
+</footer>
